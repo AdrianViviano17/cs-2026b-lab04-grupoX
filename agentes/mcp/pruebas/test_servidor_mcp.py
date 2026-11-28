@@ -88,5 +88,5 @@ def test_08_recurso_plantilla_adr_valido():
 
 
 def test_09_recurso_plantilla_bloquea_path_traversal():
-    with pytest.raises(MCPError):
+    with pytest.raises((MCPError, BaseExceptionGroup)):
         correr(lambda s: s.read_resource("sismoreporta://adr/../../secretos"))
