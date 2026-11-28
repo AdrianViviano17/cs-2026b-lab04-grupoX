@@ -16,6 +16,15 @@ except ImportError:
         pass
 from mcp.types import ToolAnnotations
 
+import pathlib
+import sys
+
+RAIZ = pathlib.Path(__file__).resolve().parents[3]
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+from src.reportes.servicio_sismos import ReporteSismico, calcular_prioridad_reporte
+
 from src.reportes.servicio_sismos import ReporteSismico, calcular_prioridad_reporte
 
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
