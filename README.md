@@ -212,3 +212,47 @@ sequenceDiagram
 * **Documentación detallada:** Ver `agentes/diseno/lienzo.md`, `agentes/delegacion.md`, `agentes/observacion.md`, `agentes/bitacora-ia.md` y `docs/architecture/adr/010-sistema-agentico.md`.
 * `seguridad/red-team.md`: Matriz de ataques OWASP LLM01 y defensa en 4 capas.
 * `bitacora-ia.md`: Registro de iteraciones y experimento de no-determinismo.
+
+## Conectividad de Contexto mediante MCP (Laboratorio 11)
+
+En el Laboratorio 11 se expuso el dominio de **SismoReporta AQP (COER Arequipa)** mediante un servidor estándar **Model Context Protocol (MCP)** sobre transporte `stdio`, integrándolo con pruebas de contrato, un adaptador para el agente del Lab 10, políticas de aprobación humana, auditoría de seguridad y CI/CD en GitHub Actions.
+
+### Componentes implementados (`agentes/mcp/`)
+
+* **Servidor MCP propio (`servidor_mcp/sismoreporta_mcp.py`):**
+  * **Herramientas de solo lectura (`readOnlyHint=True`):**
+    * `reportes_por_zona(distrito)`: consulta reportes sísmicos filtrados por distrito (2–50 caracteres).
+    * `prioridades()`: devuelve conteo estructurado por nivel de prioridad (`CRITICA`, `ALTA`, `MEDIA`, `BAJA`) y distritos críticos.
+    * `ejecutar_pruebas()`: ejecuta la suite `pytest` del dominio sin modificar archivos.
+  * **Herramienta de escritura aislada (`readOnlyHint=False`, `destructiveHint=False`):**
+    * `crear_reporte_prueba(distrito, intensidad, heridos, tiene_foto)`: crea archivos JSON de simulacro en `datos_mcp/reportes_prueba/`.
+  * **Recursos:** `sismoreporta://escala-danos` (estático) y `sismoreporta://adr/{numero}` (plantilla validada con `^\d{3}$`).
+  * **Prompt reutilizable:** `resumen_para_indeci(zona)`.
+* **Cliente explorador y pruebas de contrato:**
+  * `cliente/explorar.py`: descubre herramientas, recursos y prompts vía `stdio`.
+  * `pruebas/test_servidor_mcp.py`: 9 pruebas automatizadas con `pytest` sin depender de un LLM.
+* **Integración con el agente del Lab 10:**
+  * `agente/herramientas_mcp.py`: adaptador (`HerramientasMCP`) que conecta el bucle del agente con el servidor MCP y registra tráfico JSON-RPC.
+  * `ejecutar_agente_mcp.py`: ejecución multi-paso con autocorrección y aprobación explícita para operaciones de escritura.
+* **Configuración en host y seguridad:**
+  * `.vscode/mcp.json`: configuración lista para clientes MCP (VS Code / Claude Desktop).
+  * `cliente/auditar.py`: auditor estático de descripciones, esquemas y anotaciones contra prompt injection y exfiltración de datos (probado frente a `terceros/clima_mcp.py`).
+  * Documentación de arquitectura y trazabilidad en `docs/architecture/adr/011-conectividad-mcp-y-minimo-privilegio.md`, `protocolo.md`, `seguridad.md`, `uso-en-host.md` y `bitacora-ia.md`.
+
+### Ejecución rápida
+
+```bash
+# 1. Instalar dependencias
+pip install "mcp>=2" pytest
+
+# 2. Explorar catálogo del servidor MCP
+PYTHONPATH=. python agentes/mcp/cliente/explorar.py
+
+# 3. Ejecutar pruebas de contrato (9 tests)
+PYTHONPATH=. pytest -v agentes/mcp/pruebas/test_servidor_mcp.py
+
+# 4. Ejecutar agente vía MCP y generar trazas JSON-RPC
+PYTHONPATH=. python agentes/mcp/ejecutar_agente_mcp.py --auto
+
+# 5. Auditar servidor propio y de terceros
+PYTHONPATH=. python agentes/mcp/cliente/auditar.py

@@ -1,0 +1,37 @@
+name: Verificación Servidor MCP (Lab 11)
+
+on:
+  push:
+    branches: [main, feat/lab11-mcp]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verificar-mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar uv y dependencias MCP
+        run: |
+          pip install uv
+          uv pip install --system "mcp>=2" pytest
+
+      - name: Paso 1 - Explorar catálogo MCP (E2)
+        run: PYTHONPATH=. python agentes/mcp/cliente/explorar.py
+
+      - name: Paso 2 - Ejecutar pruebas de contrato sin LLM (E3)
+        run: PYTHONPATH=. pytest -v agentes/mcp/pruebas/test_servidor_mcp.py
+
+      - name: Paso 3 - Ejecutar agente Lab 10 vía MCP y generar trazas (E4/E6)
+        run: PYTHONPATH=. python agentes/mcp/ejecutar_agente_mcp.py --auto
+
+      - name: Paso 4 - Auditar servidor propio y de terceros (E7)
+        run: PYTHONPATH=. python agentes/mcp/cliente/auditar.py
