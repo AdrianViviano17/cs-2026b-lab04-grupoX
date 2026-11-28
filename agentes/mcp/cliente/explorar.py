@@ -15,7 +15,7 @@ async def explorar():
             tools = await session.list_tools()
             print("HERRAMIENTAS:")
             for t in tools.tools:
-                modo = "ESCRITURA" if not (t.annotations and t.annotations.readOnlyHint) else "solo lectura"
+                modo = "ESCRITURA" if not (t.annotations and t.annotations.read_only_hint) else "solo lectura"
                 print(f" - {t.name} [{modo}]")
 
             resources = await session.list_resources()
