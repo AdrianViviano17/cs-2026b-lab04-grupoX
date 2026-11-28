@@ -57,10 +57,9 @@ class ResumenPrioridades(TypedDict):
 # HERRAMIENTAS (4 total: 3 lectura, 1 escritura)
 # ==========================================
 
-
 @mcp.tool(title="Consultar reportes por zona o distrito", annotations=SOLO_LECTURA)
 def reportes_por_zona(distrito: str) -> list[dict]:
-    """Devuelve hasta 20 reportes sísmicos filtrados por distrito de Arequipa (ej. 'Cayma', 'Yanahuara')."""
+    """Devuelve hasta 20 reportes sísmicos filtrados por distrito de Arequipa (2-50 caracteres, ej. 'Cayma', 'Yanahuara')."""
     distrito_limpio = distrito.strip()
     if len(distrito_limpio) < 2 or len(distrito_limpio) > 50:
         raise ToolError("El parámetro 'distrito' debe tener entre 2 y 50 caracteres (ej. 'Cayma').")
@@ -78,8 +77,7 @@ def reportes_por_zona(distrito: str) -> list[dict]:
         if distrito_limpio.lower() in r.distrito.lower()
     ]
     return coincidencias[:20]
-
-
+    
 @mcp.tool(title="Resumen estructurado de prioridades", annotations=SOLO_LECTURA)
 def prioridades() -> ResumenPrioridades:
     """Calcula el conteo de reportes activos por nivel de prioridad (CRITICA, ALTA, MEDIA, BAJA) y lista distritos críticos."""
