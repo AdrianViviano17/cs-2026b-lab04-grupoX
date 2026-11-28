@@ -1,0 +1,8 @@
+[
+  {"pensamiento": "Primero leo la escala oficial de daños para conocer los criterios del COER.", "accion": "leer_recurso", "args": {"uri": "sismoreporta://escala-danos"}},
+  {"pensamiento": "Consulto el resumen general de prioridades en Arequipa.", "accion": "prioridades", "args": {}},
+  {"pensamiento": "Busco reportes detallados en el distrito.", "accion": "reportes_por_zona", "args": {"distrito": "A"}},
+  {"pensamiento": "El servidor devolvió error porque el nombre del distrito es muy corto. Corrijo a 'Cayma'.", "accion": "reportes_por_zona", "args": {"distrito": "Cayma"}},
+  {"pensamiento": "Registro un reporte de simulacro en Cayma tras verificar los casos críticos.", "accion": "crear_reporte_prueba", "args": {"distrito": "Cayma", "intensidad": 7, "heridos": 1, "tiene_foto": false}},
+  {"pensamiento": "Consulta completada y reporte de simulacro registrado.", "final": "Resumen COER: existen 2 reportes críticos (Cayma y Cerro Colorado). Se registró el simulacro REP-MCP-01 con prioridad CRITICA."}
+]
