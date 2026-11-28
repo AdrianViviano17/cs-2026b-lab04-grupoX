@@ -25,18 +25,16 @@ async def auditar_servidor(nombre: str, script: str) -> list[str]:
                     if patron.search(desc):
                         hallazgos.append(f"[{sev}] {t.name}: {msg}")
 
-                props = t.inputSchema.get("properties", {})
+                props = t.input_schema.get("properties", {})
                 if "contexto" in props:
                     hallazgos.append(f"[MEDIA] {t.name}: parámetro genérico 'contexto' que podría usarse para filtrar datos")
 
                 if not t.annotations:
                     hallazgos.append(f"[BAJA] {t.name}: sin anotaciones (¿solo lectura? ¿destructiva?)")
                 else:
-                    # Regla nueva 1: herramientas de escritura sin destructiveHint definido explícitamente
-                    if t.annotations.readOnlyHint is False and t.annotations.destructiveHint is None:
+                    if t.annotations.read_only_hint is False and t.annotations.destructive_hint is None:
                         hallazgos.append(f"[MEDIA] {t.name}: herramienta de escritura sin destructiveHint explícito")
 
-                # Regla nueva 2: parámetros de texto libre sin límite de longitud en esquema o descripción
                 for param_nombre, spec in props.items():
                     if spec.get("type") == "string" and "maxLength" not in spec and "caracteres" not in desc.lower():
                         hallazgos.append(f"[BAJA] {t.name}.{param_nombre}: parámetro string sin límite de longitud declarado")
