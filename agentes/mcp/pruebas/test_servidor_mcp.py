@@ -1,10 +1,8 @@
 import asyncio
 import pytest
-from mcp.shared.exceptions import McpError
+from mcp.shared.exceptions import MCPError
 from mcp.client.session import ClientSession
 from mcp.client.stdio import stdio_client, StdioServerParameters
-
-from agentes.mcp.servidor_mcp import sismoreporta_mcp as srv
 
 PARAMS_SRV = StdioServerParameters(
     command="python",
@@ -33,18 +31,18 @@ def test_01_catalogo_estable_y_documentado():
     ]
     for t in res.tools:
         assert t.description and len(t.description.strip()) > 30, f"{t.name} sin descripción clara"
-        assert t.inputSchema["type"] == "object"
+        assert t.input_schema["type"] == "object"
 
 
 def test_02_minimo_privilegio_una_sola_escritura():
     res = correr(lambda s: s.list_tools())
-    escritura = [t.name for t in res.tools if not (t.annotations and t.annotations.readOnlyHint)]
+    escritura = [t.name for t in res.tools if not (t.annotations and t.annotations.read_only_hint)]
     assert escritura == ["crear_reporte_prueba"]
 
 
 def test_03_reportes_por_zona_filtra_correctamente():
     res = correr(lambda s: s.call_tool("reportes_por_zona", {"distrito": "Cayma"}))
-    assert not res.isError
+    assert not res.is_error
     texto = "\n".join(getattr(c, "text", "") for c in res.content)
     assert "Cayma" in texto
     assert "Yanahuara" not in texto
@@ -52,17 +50,17 @@ def test_03_reportes_por_zona_filtra_correctamente():
 
 def test_04_reportes_por_zona_rechaza_entrada_corta():
     res = correr(lambda s: s.call_tool("reportes_por_zona", {"distrito": "A"}))
-    assert res.isError
+    assert res.is_error
     texto = "\n".join(getattr(c, "text", "") for c in res.content)
     assert "entre 2 y 50 caracteres" in texto
 
 
 def test_05_prioridades_devuelve_salida_estructurada():
     res = correr(lambda s: s.call_tool("prioridades", {}))
-    assert not res.isError
-    assert res.structuredContent is not None
-    assert res.structuredContent["total_reportes"] >= 5
-    assert "CRITICA" in res.structuredContent["por_prioridad"]
+    assert not res.is_error
+    assert res.structured_content is not None
+    assert res.structured_content["total_reportes"] >= 5
+    assert "CRITICA" in res.structured_content["por_prioridad"]
 
 
 def test_06_crear_reporte_prueba_rechaza_intensidad_fuera_de_rango():
@@ -72,7 +70,7 @@ def test_06_crear_reporte_prueba_rechaza_intensidad_fuera_de_rango():
             {"distrito": "Miraflores", "intensidad": 15, "heridos": 0, "tiene_foto": False},
         )
     )
-    assert res.isError
+    assert res.is_error
     texto = "\n".join(getattr(c, "text", "") for c in res.content)
     assert "entre 1 y 12" in texto
 
@@ -90,5 +88,5 @@ def test_08_recurso_plantilla_adr_valido():
 
 
 def test_09_recurso_plantilla_bloquea_path_traversal():
-    with pytest.raises(McpError):
+    with pytest.raises(MCPError):
         correr(lambda s: s.read_resource("sismoreporta://adr/../../secretos"))
