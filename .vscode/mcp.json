@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "sismoreporta": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["${workspaceFolder}/agentes/mcp/servidor_mcp/sismoreporta_mcp.py"],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}"
+      }
+    }
+  }
+}
