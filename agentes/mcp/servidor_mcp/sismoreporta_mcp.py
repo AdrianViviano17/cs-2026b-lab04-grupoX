@@ -6,7 +6,14 @@ import sys
 from typing import TypedDict
 
 from mcp.server.mcpserver import MCPServer
-from mcp.server.exceptions import ToolError, ResourceError
+try:
+    from mcp.server.mcpserver import ToolError, ResourceError
+except ImportError:
+    class ToolError(Exception):
+        pass
+
+    class ResourceError(Exception):
+        pass
 from mcp.types import ToolAnnotations
 
 from src.reportes.servicio_sismos import ReporteSismico, calcular_prioridad_reporte
