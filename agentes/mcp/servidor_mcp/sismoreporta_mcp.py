@@ -6,18 +6,8 @@ import sys
 from typing import TypedDict
 
 from mcp.server.mcpserver import MCPServer
-try:
-    from mcp.server.mcpserver import ToolError, ResourceError
-except ImportError:
-    class ToolError(Exception):
-        pass
-
-    class ResourceError(Exception):
-        pass
+from mcp.server.mcpserver.exceptions import ToolError, ResourceError
 from mcp.types import ToolAnnotations
-
-import pathlib
-import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
 if str(RAIZ) not in sys.path:
@@ -25,17 +15,12 @@ if str(RAIZ) not in sys.path:
 
 from src.reportes.servicio_sismos import ReporteSismico, calcular_prioridad_reporte
 
-from src.reportes.servicio_sismos import ReporteSismico, calcular_prioridad_reporte
-
-RAIZ = pathlib.Path(__file__).resolve().parents[3]
-
 SOLO_LECTURA = ToolAnnotations(
     read_only_hint=True,
     destructive_hint=False,
     idempotent_hint=True,
     open_world_hint=False,
 )
-
 SOLO_CREACION = ToolAnnotations(
     read_only_hint=False,
     destructive_hint=False,
