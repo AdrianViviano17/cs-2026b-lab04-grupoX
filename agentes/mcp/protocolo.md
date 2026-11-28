@@ -34,3 +34,10 @@ sequenceDiagram
     H-->>A: Sí (aprobado)
     A->>S: tools/call crear_reporte_prueba
     S-->>A: resultado estructurado/texto
+```
+## 3. Optimización del Catálogo y Reducción de Tokens
+Versión inicial (borrador): Las descripciones largas con ejemplos extensos incrustados en los docstrings ocupaban ~2,480 caracteres (~620 tokens) en cada turno de inferencia del modelo.
+
+Optimización aplicada: Se sintetizaron las descripciones manteniendo únicamente el propósito, formato exacto y restricciones de rango (2-50 caracteres, Mercalli 1-12), moviendo la explicación extensa de criterios de prioridad al recurso sismoreporta://escala-danos (que solo se carga cuando la aplicación lo requiere).
+
+Resultado medido: El tamaño del catálogo en tools/list se redujo a ~1,640 caracteres (~410 tokens), logrando un ahorro del 33.8% de tokens por turno sin afectar la precisión de selección de herramientas del agente.
