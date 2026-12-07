@@ -256,3 +256,32 @@ PYTHONPATH=. python agentes/mcp/ejecutar_agente_mcp.py --auto
 
 # 5. Auditar servidor propio y de terceros
 PYTHONPATH=. python agentes/mcp/cliente/auditar.py
+
+```
+## Desarrollo asistido por IA (Lab 12)
+
+* **Asistente utilizado:** GitHub Copilot / Gemini (modo agente guiado por `AGENTS.md` y `.github/prompts/implementar-tarea.prompt.md`).
+* **Historia implementada:** **HU-12 — Priorizar reportes por gravedad y antigüedad** (`src/reportes/priorizacion_antiguedad.py`), con validación de coordenadas dentro de Arequipa (`[-17.30, -14.80]`, `[-75.10, -70.80]`) y deduplicación por UUID y ventana temporal.
+
+### Flujo de trabajo seguido (SDD + TDD)
+1. **Contexto persistente (`E1`):** Definición de reglas en `AGENTS.md`, lista blanca en `calidad/dependencias_aprobadas.txt` y 7 compuertas automatizadas en `calidad/verificar.py` ejecutadas en GitHub Actions (`.github/workflows/calidad.yml`).
+2. **Especificación (`E2`):** Redacción y revisión humana de `specs/hu-12/spec.md` (4 escenarios Gherkin), `plan.md` y `tasks.md`.
+3. **TDD por tareas (`E3`):** Escritura previa de pruebas en rojo (`tests/test_priorizacion_antiguedad.py`), implementación mínima reutilizando `calcular_prioridad_reporte()` y registro en `docs/lab12/sesion-ia.md`.
+4. **Revisión y calidad (`E4-E7`):** Comparación de revisión IA vs. humana (`docs/lab12/revision-pr.md`), contraste contra borrador sin revisar (`borrador_ia/priorizacion_v0.py`), experimento cruzado y bitácora.
+5. **Gobernanza (`E8`):** Política formalizada en `docs/architecture/adr/012-uso-de-ia.md`.
+
+### Comparación de compuertas: Borrador IA (`v0`) vs. Versión Final (SDD + TDD)
+
+| Compuerta de Calidad (`calidad/verificar.py`) | Borrador IA sin revisar (`borrador_ia/priorizacion_v0.py`) | Versión Final (`src/reportes/priorizacion_antiguedad.py`) |
+| :--- | :---: | :---: |
+| **1. Dependencias aprobadas** | FALLA (`geo_arequipa_validator`, `subprocess`) | **PASA** (solo stdlib y módulo propio) |
+| **2. Arquitectura (desacoplamiento)** | PASA | **PASA** (dominio desacoplado de `agentes/`) |
+| **3. Pruebas unitarias (`pytest`)** | FALLA (no deduplica ni filtra coordenadas) | **PASA** (4/4 escenarios Gherkin en verde) |
+| **4. Cobertura (`pytest-cov` >= 85%)** | FALLA (< 85%) | **PASA** (100% de cobertura) |
+| **5. Estilo y seguridad (`ruff`)** | FALLA (import no usado / estilo) | **PASA** (0 hallazgos) |
+| **6. Seguridad estática (`bandit`)** | FALLA (`B404`, `B602` por `shell=True`) | **PASA** (0 hallazgos) |
+| **7. Complejidad ciclomática (`radon` <= B)** | PASA (grado A) | **PASA** (grado A) |
+| **Resultado Total** | **2 / 7 compuertas** | **7 / 7 compuertas aprobadas** |
+
+### Resultado del mini experimento de productividad (`E6`)
+En la medición cruzada (`docs/lab12/experimento.csv` y `experimento.md`), el desarrollo **con IA** redujo el tiempo promedio de codificación inicial de **26.0 min a 13.5 min** (~48% más rápido), pero requirió **2 a 3 iteraciones** y la ejecución de las compuertas para corregir el orden de antigüedad y reglas de estilo antes de aprobar `7/7`.
