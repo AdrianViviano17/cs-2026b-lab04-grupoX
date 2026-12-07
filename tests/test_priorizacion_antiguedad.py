@@ -25,7 +25,7 @@ def test_01_ordena_por_gravedad_y_luego_por_antiguedad():
     reportes = [
         _rep("u1", "Yanahuara", 6, 0, True, -16.39, -71.54, 1),   # ALTA (min 1)
         _rep("u2", "Cayma", 8, 2, True, -16.38, -71.54, 5),       # CRITICA (min 5)
-        _rep("u3", "Cerro Colorado", 7, 1, False, -16.37, -71.56, 2),  # CRITICA (min 2 - más antiguo)
+        _rep("u3", "Cerro Colorado", 7, 1, True, -16.37, -71.56, 2),  # CRITICA (min 2 - más antiguo)
         _rep("u4", "Miraflores", 4, 0, False, -16.40, -71.52, 0), # MEDIA (min 0)
     ]
     res = mod.priorizar_reportes_cola(reportes)
