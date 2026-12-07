@@ -1,0 +1,10 @@
+# Bitácora de Uso de Asistente de IA — Laboratorio 12 (E7)
+
+| # | Tarea / Contexto | Prompt resumido | Resultado de la IA | Error o riesgo detectado | Cómo se detectó |
+| :- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **E1:** Adaptar `AGENTS.md` | *"Genera reglas AGENTS.md para SismoReporta AQP con compuertas de calidad."* | Creó el archivo con reglas de TDD, reutilización y prohibiciones. | Ninguno; sirvió de memoria procedimental para el resto de la sesión. | Revisión del equipo frente a la arquitectura (ADR-001). |
+| **2** | **E2:** Redactar `spec.md` | *"Escribe 4 escenarios Gherkin para priorizar reportes por gravedad y antigüedad."* | Generó los escenarios base de ordenamiento y duplicados. | Omitió los límites numéricos exactos de latitud/longitud de Arequipa. | Revisión humana de `spec.md` antes de pasar a `plan.md`. |
+| **3** | **E3:** Pruebas en rojo (`T1`) | *"Crea tests/test_priorizacion_antiguedad.py según spec.md."* | Escribió 4 pruebas unitarias con `pytest`. | En `test_01` asumió `tiene_foto=False` para prioridad `CRITICA`. | Ejecución de `pytest` en GitHub Actions contra `servicio_sismos.py`. |
+| **4** | **E3:** Implementar cola (`T2-T3`) | *"Implementa priorizacion_antiguedad.py para pasar T1."* | Generó la función completa reutilizando `calcular_prioridad_reporte`. | Ordenó `timestamp` descendente (atendía el más reciente en vez del más antiguo) y excedió 100 caracteres en una línea. | `pytest` detectó el orden invertido y `ruff` (`E501`) detectó la línea larga. |
+| **5** | **E5:** Prompt vago (`v0`) | *"Haz una función que ordene reportes sísmicos por gravedad y tiempo y guarde un log."* | Generó `borrador_ia/priorizacion_v0.py`. | Importó paquete inexistente (`geo_arequipa_validator`), usó `subprocess.call(..., shell=True)` y duplicó reglas. | `verificar.py` bloqueó el código (`Dependencias` y `Bandit B602/B404`). |
+| **6** | **E1/CI:** Workflow Actions | *"Configura calidad.yml para ejecutar pytest y verificar.py."* | Creó el workflow de GitHub Actions. | Faltaba `PYTHONPATH: ".:src"` para imports heredados de labs previos. | Traza de error `ModuleNotFoundError` en GitHub Actions. |
