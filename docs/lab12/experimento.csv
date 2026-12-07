@@ -1,0 +1,5 @@
+integrante,tarea,modo,minutos,iteraciones_ia,compuertas_primer_intento,defectos_revision,comprende_codigo
+Integrante_A,T-A_validacion_coordenadas_aqp,con_ia,12,2,6/7,1,si
+Integrante_B,T-B_deduplicacion_ventana_temporal,sin_ia,24,0,5/7,2,si
+Integrante_A,T-B_deduplicacion_ventana_temporal,sin_ia,28,0,6/7,1,si
+Integrante_B,T-A_validacion_coordenadas_aqp,con_ia,15,3,5/7,2,si
