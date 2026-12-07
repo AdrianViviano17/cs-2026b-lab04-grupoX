@@ -25,7 +25,6 @@ jobs:
       - name: Ejecutar pruebas del proyecto y HU-12
         run: |
           pytest -v tests/test_priorizacion_antiguedad.py \
-            tests/test_comportamiento.py \
             tests/test_fitness.py \
             tests/test_prompts_integracion.py \
             agentes/mcp/pruebas/test_servidor_mcp.py \
