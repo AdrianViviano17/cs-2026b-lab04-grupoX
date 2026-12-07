@@ -1,63 +1,89 @@
-import importlib
-import os
+from dataclasses import dataclass
 from datetime import datetime, timedelta
-import pytest
+from typing import TypedDict
 
-mod = importlib.import_module(os.environ.get("MODULO", "src.reportes.priorizacion_antiguedad"))
+from src.reportes.servicio_sismos import calcular_prioridad_reporte
 
-BASE = datetime(2026, 11, 25, 10, 0, 0)
+LAT_MIN, LAT_MAX = -17.30, -14.80
+LON_MIN, LON_MAX = -75.10, -70.80
 
-
-def _rep(uuid: str, distrito: str, intensidad: int, heridos: int, foto: bool, lat: float, lon: float, mins: int):
-    return mod.ReporteConTiempo(
-        cliente_uuid=uuid,
-        distrito=distrito,
-        intensidad=intensidad,
-        heridos=heridos,
-        tiene_foto=foto,
-        latitud=lat,
-        longitud=lon,
-        timestamp=BASE + timedelta(minutes=mins),
-    )
+PESO_PRIORIDAD: dict[str, int] = {
+    "CRITICA": 0,
+    "ALTA": 1,
+    "MEDIA": 2,
+    "BAJA": 3,
+}
 
 
-def test_01_ordena_por_gravedad_y_luego_por_antiguedad():
-    reportes = [
-        _rep("u1", "Yanahuara", 6, 0, True, -16.39, -71.54, 1),   # ALTA (min 1)
-        _rep("u2", "Cayma", 8, 2, True, -16.38, -71.54, 5),       # CRITICA (min 5)
-        _rep("u3", "Cerro Colorado", 7, 1, False, -16.37, -71.56, 2),  # CRITICA (min 2 - más antiguo)
-        _rep("u4", "Miraflores", 4, 0, False, -16.40, -71.52, 0), # MEDIA (min 0)
-    ]
-    res = mod.priorizar_reportes_cola(reportes)
-    ids = [r["uuid"] for r in res["cola_atencion"]]
-    assert ids == ["u3", "u2", "u1", "u4"]
-    assert res["descartados"] == []
+@dataclass(frozen=True)
+class ReporteConTiempo:
+    cliente_uuid: str
+    distrito: str
+    intensidad: int
+    heridos: int
+    tiene_foto: bool
+    latitud: float
+    longitud: float
+    timestamp: datetime
 
 
-def test_02_deduplica_por_uuid_y_ventana_temporal():
-    reportes = [
-        _rep("u1", "Cayma", 7, 1, True, -16.38, -71.54, 0),
-        _rep("u1", "Cayma", 7, 1, True, -16.38, -71.54, 3),  # mismo UUID -> duplicado
-        _rep("u2", "cayma", 7, 1, True, -16.38, -71.54, 5),  # mismo evento en <10 min -> duplicado
-        _rep("u3", "Cayma", 7, 1, True, -16.38, -71.54, 15), # >10 min -> nuevo evento válido
-    ]
-    res = mod.priorizar_reportes_cola(reportes, ventana_dedup_minutos=10)
-    assert [r["uuid"] for r in res["cola_atencion"]] == ["u1", "u3"]
-    assert len(res["descartados"]) == 2
-    assert all(d["motivo"] == "reporte_duplicado" for d in res["descartados"])
+class ResultadoPriorizacion(TypedDict):
+    cola_atencion: list[dict]
+    descartados: list[dict[str, str]]
 
 
-def test_03_rechaza_coordenadas_fuera_de_arequipa():
-    reportes = [
-        _rep("u-lima", "Miraflores", 8, 3, True, -12.12, -77.03, 0),  # Lima -> fuera de AQP
-        _rep("u-aqp", "Cayma", 6, 0, True, -16.38, -71.54, 1),        # Arequipa -> válido
-    ]
-    res = mod.priorizar_reportes_cola(reportes)
-    assert [r["uuid"] for r in res["cola_atencion"]] == ["u-aqp"]
-    assert res["descartados"] == [{"uuid": "u-lima", "motivo": "coordenadas_fuera_de_arequipa"}]
+def es_coordenada_arequipa(latitud: float, longitud: float) -> bool:
+    """Verifica si el punto geográfico pertenece al departamento de Arequipa."""
+    return LAT_MIN <= latitud <= LAT_MAX and LON_MIN <= longitud <= LON_MAX
 
 
-def test_04_lista_vacia_y_ventana_negativa():
-    assert mod.priorizar_reportes_cola([]) == {"cola_atencion": [], "descartados": []}
-    with pytest.raises(ValueError, match="ventana_dedup_minutos"):
-        mod.priorizar_reportes_cola([], ventana_dedup_minutos=-1)
+def priorizar_reportes_cola(
+    reportes: list[ReporteConTiempo],
+    ventana_dedup_minutos: int = 10,
+) -> ResultadoPriorizacion:
+    """Deduplica, valida jurisdicción en Arequipa y ordena reportes por gravedad y antigüedad."""
+    if ventana_dedup_minutos < 0:
+        raise ValueError("ventana_dedup_minutos debe ser mayor o igual a 0")
+
+    ordenados_tiempo = sorted(reportes, key=lambda r: r.timestamp)
+    uuids_vistos: set[str] = set()
+    ultima_huella: dict[tuple[str, int, int], datetime] = {}
+    ventana = timedelta(minutes=ventana_dedup_minutos)
+
+    validos: list[tuple[int, datetime, dict]] = []
+    descartados: list[dict[str, str]] = []
+
+    for rep in ordenados_tiempo:
+        if not es_coordenada_arequipa(rep.latitud, rep.longitud):
+            descartados.append({"uuid": rep.cliente_uuid, "motivo": "coordenadas_fuera_de_arequipa"})
+            continue
+
+        huella = (rep.distrito.strip().lower(), rep.intensidad, rep.heridos)
+        ts_previo = ultima_huella.get(huella)
+        if rep.cliente_uuid in uuids_vistos or (ts_previo is not None and (rep.timestamp - ts_previo) <= ventana):
+            descartados.append({"uuid": rep.cliente_uuid, "motivo": "reporte_duplicado"})
+            continue
+
+        uuids_vistos.add(rep.cliente_uuid)
+        ultima_huella[huella] = rep.timestamp
+        prioridad = calcular_prioridad_reporte(rep.intensidad, rep.heridos, rep.tiene_foto)
+        validos.append(
+            (
+                PESO_PRIORIDAD.get(prioridad, 99),
+                rep.timestamp,
+                {
+                    "uuid": rep.cliente_uuid,
+                    "distrito": rep.distrito.strip(),
+                    "intensidad": rep.intensidad,
+                    "heridos": rep.heridos,
+                    "prioridad": prioridad,
+                    "timestamp": rep.timestamp.isoformat(),
+                },
+            )
+        )
+
+    validos.sort(key=lambda item: (item[0], item[1]))
+    return {
+        "cola_atencion": [item[2] for item in validos],
+        "descartados": descartados,
+    }
