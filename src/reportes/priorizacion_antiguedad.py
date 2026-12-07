@@ -55,12 +55,15 @@ def priorizar_reportes_cola(
 
     for rep in ordenados_tiempo:
         if not es_coordenada_arequipa(rep.latitud, rep.longitud):
-            descartados.append({"uuid": rep.cliente_uuid, "motivo": "coordenadas_fuera_de_arequipa"})
+            descartados.append(
+                {"uuid": rep.cliente_uuid, "motivo": "coordenadas_fuera_de_arequipa"}
+            )
             continue
 
         huella = (rep.distrito.strip().lower(), rep.intensidad, rep.heridos)
         ts_previo = ultima_huella.get(huella)
-        if rep.cliente_uuid in uuids_vistos or (ts_previo is not None and (rep.timestamp - ts_previo) <= ventana):
+        duplicado_huella = ts_previo is not None and (rep.timestamp - ts_previo) <= ventana
+        if rep.cliente_uuid in uuids_vistos or duplicado_huella:
             descartados.append({"uuid": rep.cliente_uuid, "motivo": "reporte_duplicado"})
             continue
 
