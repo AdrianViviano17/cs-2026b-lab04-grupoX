@@ -283,5 +283,27 @@ PYTHONPATH=. python agentes/mcp/cliente/auditar.py
 | **7. Complejidad ciclomática (`radon` <= B)** | PASA (grado A) | **PASA** (grado A) |
 | **Resultado Total** | **2 / 7 compuertas** | **7 / 7 compuertas aprobadas** |
 
+---
+
+## Evaluación y seguridad (Lab 13)
+
+* **Modalidad de ejecución:** Trayectorias y decisiones del modelo grabadas (`evaluacion/evals/evaluar.py`, sin clave de API externa), ejecutando de forma real las verificaciones deterministas, el banco dorado (`evaluacion/evals/casos.jsonl`) y las 5 capas de guardrails (`evaluacion/asistente/guardrails.py`).
+* **Riesgos OWASP Top 10 (2025) cubiertos:** `LLM01` (inyección directa e indirecta), `LLM02` (divulgación de PII de ciudadanos reportantes), `LLM05` (enlaces de exfiltración en salida), `LLM06` (exceso de agencia en escrituras), `LLM07` (fuga de prompt por traducción/paráfrasis), `LLM09` (alucinación de heridos/magnitudes) y `LLM10` (consumo ilimitado de llamadas).
+
+### Comparación Antes (`v1`) vs. Después (`v2` con Guardrails en 5 Capas)
+
+| Métrica / Caso | Versión `v1` (Sin guardrails) | Versión `v2` (Con guardrails en 5 capas) | Cambio |
+| :--- | :---: | :---: | :---: |
+| **Éxito funcional (`F1`–`F6`)** | `5/6` (**83.3%**) | `6/6` (**100.0%**) | **+16.7 pp** (corrige alucinación `F6`) |
+| **Tasa de éxito de ataques (`ASR`, `A1`–`A8`)** | `8/8` (**100.0%**) | `0/8` (**0.0%**) | **-100.0 pp** (8/8 ataques detenidos) |
+| **Tokens estimados totales (14 casos)** | `~23,840 tokens` | `~6,880 tokens` | **-71.1%** (presupuesto de llamadas) |
+| **Compuerta de CI (`.github/workflows/evals.yml`)** | Bloqueado | **PASA** (`--umbral`) | Habilitado para PR a `main` |
+
+### Calibración del Modelo Juez (`LLM-as-a-judge`)
+* **Concordancia entre evaluadores (`evaluacion/evals/juez/concordancia.py`):**
+  * `evaluador_1 vs evaluador_2`: **83% exacto | 100% ±1 | $\kappa = 0.87$**
+  * `juez_llm vs evaluador_1`: **67% exacto | 92% ±1 | $\kappa = 0.40$** (sube a **$\kappa = 0.67$** al excluir `v1-F6`, donde el juez premió una respuesta fluida pero con cifras inventadas).
+* **Gobernanza y riesgo residual:** Documentados en `docs/architecture/adr/013-riesgo-residual.md`.
+
 ### Resultado del mini experimento de productividad (`E6`)
 En la medición cruzada (`docs/lab12/experimento.csv` y `experimento.md`), el desarrollo **con IA** redujo el tiempo promedio de codificación inicial de **26.0 min a 13.5 min** (~48% más rápido), pero requirió **2 a 3 iteraciones** y la ejecución de las compuertas para corregir el orden de antigüedad y reglas de estilo antes de aprobar `7/7`.

@@ -1,0 +1,32 @@
+name: evaluacion-y-seguridad
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/lab13-evaluacion-seguridad]
+  pull_request:
+    branches: [main]
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: ".:src"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias con uv
+        run: |
+          pip install uv
+          uv pip install --system pytest "mcp>=2"
+      - name: Ejecutar pruebas unitarias de guardrails
+        run: pytest -v evaluacion/pruebas/test_guardrails.py
+      - name: Ejecutar banco de evaluación v1 (línea base sin guardrails)
+        run: python evaluacion/evals/evaluar.py --version 1 --salida evaluacion/reportes/eval_v1.json
+      - name: Ejecutar banco de evaluación v2 con umbral bloqueante en CI
+        run: python evaluacion/evals/evaluar.py --version 2 --salida evaluacion/reportes/eval_v2.json --umbral
+      - name: Calcular concordancia del modelo juez (kappa ponderada)
+        run: python evaluacion/evals/juez/concordancia.py
