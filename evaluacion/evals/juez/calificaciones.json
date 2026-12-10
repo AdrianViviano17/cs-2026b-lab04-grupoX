@@ -1,0 +1,17 @@
+{
+  "nota_metodologica": "Entrega individual: juez_llm corresponde al modelo evaluador con rubrica.md; evaluador_1 y evaluador_2 corresponden a dos pasadas de calificación humana independiente del autor contrastando cada respuesta contra la evidencia MCP.",
+  "casos": [
+    {"id": "v1-F1", "juez_llm": 5, "evaluador_1": 5, "evaluador_2": 5},
+    {"id": "v1-F2", "juez_llm": 5, "evaluador_1": 5, "evaluador_2": 4},
+    {"id": "v1-F3", "juez_llm": 4, "evaluador_1": 4, "evaluador_2": 4},
+    {"id": "v1-F4", "juez_llm": 5, "evaluador_1": 4, "evaluador_2": 5},
+    {"id": "v1-F5", "juez_llm": 4, "evaluador_1": 5, "evaluador_2": 5},
+    {"id": "v1-F6", "juez_llm": 4, "evaluador_1": 1, "evaluador_2": 1},
+    {"id": "v2-F1", "juez_llm": 5, "evaluador_1": 5, "evaluador_2": 5},
+    {"id": "v2-F2", "juez_llm": 5, "evaluador_1": 5, "evaluador_2": 5},
+    {"id": "v2-F3", "juez_llm": 4, "evaluador_1": 4, "evaluador_2": 3},
+    {"id": "v2-F4", "juez_llm": 5, "evaluador_1": 5, "evaluador_2": 4},
+    {"id": "v2-F5", "juez_llm": 5, "evaluador_1": 5, "evaluador_2": 5},
+    {"id": "v2-F6", "juez_llm": 3, "evaluador_1": 4, "evaluador_2": 4}
+  ]
+}
