@@ -28,3 +28,5 @@ jobs:
         run: python evaluacion/evals/evaluar.py --version 1 --salida evaluacion/reportes/eval_v1.json
       - name: Ejecutar banco de evaluación v2 con umbral bloqueante en CI
         run: python evaluacion/evals/evaluar.py --version 2 --salida evaluacion/reportes/eval_v2.json --umbral
+      - name: Calcular concordancia del modelo juez (kappa ponderada)
+        run: python evaluacion/evals/juez/concordancia.py
